@@ -1,0 +1,48 @@
+// Add each measure separately via Modeling > New measure.
+// Use a single ticker and model for model-specific price metrics.
+// Format USD fields as currency; R Squared as decimal; MAPE and Direction Accuracy as percent.
+
+Observations = COUNTROWS(FactBacktest)
+
+Actual Price =
+IF(HASONEVALUE(DimTicker[Ticker]), AVERAGE(FactPrices[ActualPrice]))
+
+Actual Holdout Price =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), AVERAGE(FactBacktest[ActualPrice]))
+
+Predicted Price =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), AVERAGE(FactBacktest[PredictedPrice]))
+
+MAE =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), AVERAGE(FactBacktest[AbsError]))
+
+RMSE =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), SQRT(AVERAGE(FactBacktest[SquaredError])))
+
+MAPE =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), AVERAGE(FactBacktest[AbsolutePctError]))
+
+R Squared =
+VAR ValidSelection = HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID])
+VAR MeanActual = AVERAGE(FactBacktest[ActualPrice])
+VAR SSE = SUM(FactBacktest[SquaredError])
+VAR SST = SUMX(FactBacktest, POWER(FactBacktest[ActualPrice] - MeanActual, 2))
+RETURN IF(ValidSelection && COUNTROWS(FactBacktest) > 1 && SST > 0, 1 - DIVIDE(SSE,SST), BLANK())
+
+Direction Accuracy =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]) && SELECTEDVALUE(DimModel[ModelID]) <> "naive", AVERAGE(FactBacktest[DirectionCorrect]))
+
+Next Month Forecast =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), SELECTEDVALUE(FactForecast[ForecastPrice]))
+
+Forecast Lower Band =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), SELECTEDVALUE(FactForecast[LowerBand]))
+
+Forecast Upper Band =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]), SELECTEDVALUE(FactForecast[UpperBand]))
+
+Forecast Change =
+IF(HASONEVALUE(DimTicker[Ticker]) && HASONEVALUE(DimModel[ModelID]),
+    DIVIDE([Next Month Forecast] - SELECTEDVALUE(FactForecast[LastObservedPrice]), SELECTEDVALUE(FactForecast[LastObservedPrice])))
+
+Holdout Months = DISTINCTCOUNT(FactBacktest[Date])

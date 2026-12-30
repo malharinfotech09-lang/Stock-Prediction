@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d2e"><title>StockScope | Stock Prediction Lab</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#overview"><span class="brand-mark">↗</span><span>StockScope<span class="brand-small">PREDICTION LAB</span></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
+    <a class="nav-link" href="#evaluation"><span>≋</span> Model evaluation</a>
+    <a class="nav-link" href="#copilot"><span>✧</span> Research copilot</a>
+    <a class="nav-link" href="#business-intelligence"><span>▥</span> Power BI integration</a>
+    <a class="nav-link" href="#methodology"><span>▤</span> Methodology</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="source-status"><i></i> Historical dataset</div><small>Monthly observations · 2001–2020</small><a href="data/stocks.csv" download>↓ Download CSV</a><a href="data/results.json" download>↓ Export backtest JSON</a><div class="sidebar-note">Educational research<br>Not a live market feed.</div></div>
+</aside>
+<main>
+  <header class="topbar"><button class="menu-toggle" id="menu" aria-label="Toggle navigation">☰</button><div class="breadcrumb">Research workspace <span>/</span> Stock prediction</div><div class="top-actions"><span class="status-dot"></span> <span id="engine">Model snapshot</span><a href="#methodology" class="top-docs">Documentation ↗</a></div></header>
+  <div class="content" id="overview">
+    <div class="page-intro"><div><div class="eyebrow">STOCK PRICE FORECASTING</div><h1>Market intelligence<span>.</span></h1><p>One-month-ahead forecasting on historical equity prices. Compare statistical and deep learning models.</p></div><div class="date-chip"><span>▦</span> Jan 2001 – Dec 2020</div></div>
+    <div class="controls">
+      <label class="field">Security<select id="ticker"></select></label>
+      <label class="field">Forecast model<select id="model"><option value="lstm">LSTM</option><option value="linear">Linear Regression</option><option value="naive">Last-price baseline</option></select></label>
+      <div class="field range-field">Chart period<div class="segmented" id="ranges"><button data-range="all" class="selected">All</button><button data-range="test">Test</button><button data-range="12">12M</button></div></div>
+      <div class="security-note"><span class="status-dot"></span> <span>Historical backtest<br><small>Out-of-sample evaluation</small></span></div>
+    </div>
+    <section class="metrics" aria-label="Key metrics">
+      <article class="metric"><div class="metric-label">Last observed price <span>USD</span></div><div class="metric-value" id="last">—</div><div class="metric-foot" id="lastDate">—</div></article>
+      <article class="metric"><div class="metric-label">Next-month estimate <span>↗</span></div><div class="metric-value" id="forecast">—</div><div class="metric-foot" id="change">—</div></article>
+      <article class="metric"><div class="metric-label">Test R² <span>ⓘ</span></div><div class="metric-value" id="r2">—</div><div class="metric-foot">Price-level fit · not accuracy</div></article>
+      <article class="metric"><div class="metric-label">Mean absolute error <span>USD</span></div><div class="metric-value" id="mae">—</div><div class="metric-foot" id="maeNote">—</div></article>
+    </section>
+    <section class="analysis-grid">
+      <article class="panel chart-panel"><div class="panel-head"><div><h2 id="chartTitle">Price trajectory</h2><p id="chartSubtitle">Actual and out-of-sample forecast prices</p></div><button class="secondary" id="export">↓ Export</button></div>
+        <div class="legend"><span><i class="line blue"></i> Actual price</span><span><i class="line green"></i> Forecast</span><span><i class="line gray"></i> Holdout period</span></div>
+        <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Line chart of historical actual prices and test forecasts"></canvas><div id="tooltip" class="tooltip" hidden></div></div>
+        <div class="chart-footer"><span><i class="status-dot"></i> Forecasts use only preceding monthly observations.</span><span id="sampleCount"></span></div>
+      </article>
+      <article class="panel forecast-panel"><div class="panel-head"><div><h2>Forecast outlook</h2><p id="forecastDate">Next monthly observation</p></div><span class="tag">1 MONTH</span></div><div class="forecast-amount" id="outlook">—</div><div class="forecast-change" id="outlookChange"></div>
+        <div class="interval-title">Illustrative 80% residual band</div><div class="interval-labels"><span id="lower">—</span><span id="upper">—</span></div><div class="range-track"><span class="range-dot" id="rangeDot"></span></div>
+        <p class="fine">Estimated from validation residuals. This is not a guaranteed coverage interval.</p><hr><div class="kv"><span>Selected model</span><strong id="selectedModel">—</strong></div><div class="kv"><span>Lookback</span><strong>12 months</strong></div><div class="kv"><span>Test period</span><strong id="testPeriod">—</strong></div><div class="kv"><span>Forecast type</span><strong>One-step ahead</strong></div>
+        <a class="text-link" href="#copilot">Ask copilot about this forecast ↗</a>
+      </article>
+    </section>
+    <section class="panel evaluation" id="evaluation"><div class="panel-head"><div><div class="small-label">BACKTEST</div><h2>Model evaluation</h2><p>Compare the models against a persistence baseline on the same unseen observations.</p></div><span class="tag neutral" id="evalCount"></span></div>
+    <div class="table-scroll"><table><thead><tr><th>Model</th><th>R²</th><th>MAE</th><th>RMSE</th><th>MAPE</th><th>Direction</th></tr></thead><tbody id="modelRows"></tbody></table></div>
+    <div class="insight"><span>ⓘ</span><div id="modelInsight"></div></div></section>
+    <section class="panel copilot" id="copilot"><div class="panel-head"><div><div class="small-label">RETRIEVAL-AUGMENTED RESEARCH</div><h2><span class="spark">✧</span> Research copilot</h2><p>Ask about your selected stock, measured results, or methodology. Answers cite the retrieved project evidence.</p></div><span class="tag" id="copilotMode">OFFLINE RETRIEVAL</span></div>
+    <div class="chat" id="chat" aria-live="polite"><div class="chat-intro"><span class="bot-icon">✧</span><div><strong>StockScope research assistant</strong><p>I can explain this backtest, compare the models, and describe risks and limitations. Select a prompt or ask your own question.</p></div></div></div>
+    <div class="prompt-row"><button data-prompt="Which model performed best?">Which model performed best?</button><button data-prompt="Explain R² and limitations.">Explain R²</button><button data-prompt="What is the next forecast and uncertainty?">Forecast &amp; uncertainty</button><button data-prompt="How did you avoid data leakage?">Data leakage</button></div>
+    <form class="chat-form" id="askForm"><input id="question" type="text" placeholder="Ask a question about this project…" maxlength="500" aria-label="Ask the research assistant"><button type="submit" id="askButton">Ask <span>↑</span></button></form>
+    <div class="copilot-foot"><span>Offline mode retrieves evidence without generating LLM answers.</span><label><input type="checkbox" id="llmToggle"> Use local Ollama LLM</label></div><div id="llmNotice" class="fine"></div></section>
+    <section class="panel methodology" id="business-intelligence"><div class="panel-head"><div><div class="small-label">BUSINESS INTELLIGENCE</div><h2>Power BI integration</h2><p>Refreshable dimensional exports for local Power BI Desktop reporting. No paid subscription required.</p></div><span class="tag">FREE DESKTOP</span></div>
+    <div class="pipeline bi-pipeline"><div><h3>Power Query ETL</h3><p>Typed CSV fact and dimension tables with repeatable refresh.</p><a class="text-link" href="powerbi/PowerQuery.m" download>↓ M query</a></div><div><h3>Star schema</h3><p>Stock, date and model dimensions linked to historical, holdout and forecast facts.</p><a class="text-link" href="powerbi/README.md" download>↓ Setup guide</a></div><div><h3>DAX KPI measures</h3><p>Filter-aware R², MAE, RMSE, MAPE, directional accuracy and forecast change.</p><a class="text-link" href="powerbi/measures.dax" download>↓ DAX measures</a></div><div><h3>Interactive reporting</h3><p>Build slicers, model comparison matrices, drill-down charts and KPI cards.</p><a class="text-link" href="powerbi/theme.json" download>↓ Report theme</a></div></div>
+    <div class="bi-export"><h3>BI-ready CSV exports</h3><div class="prompt-row"><a class="secondary" href="powerbi/data/FactPrices.csv" download>↓ Historical prices</a><a class="secondary" href="powerbi/data/FactBacktest.csv" download>↓ Backtest predictions</a><a class="secondary" href="powerbi/data/FactForecast.csv" download>↓ Forecast outlook</a><a class="secondary" href="powerbi/data/DimTicker.csv" download>↓ Ticker dimension</a><a class="secondary" href="powerbi/data/DimDate.csv" download>↓ Date dimension</a><a class="secondary" href="powerbi/data/DimModel.csv" download>↓ Model dimension</a></div><p class="fine">The Power BI integration includes data, DAX, M and a report guide, not a prebuilt PBIX file. This web dashboard is independent of Power BI Service.</p></div></section>
+    <section class="panel methodology" id="methodology"><div class="panel-head"><div><div class="small-label">REPRODUCIBLE PIPELINE</div><h2>How it works</h2><p>Source data, modeling decisions and limitations.</p></div><a class="secondary" href="data/stocks.csv" download>↓ Dataset</a></div>
+    <div class="pipeline"><div><b>01</b><h3>Historical observations</h3><p>Monthly price series for AAPL, AMZN, IBM, MSFT, filtered to 2001–2020.</p></div><div><b>02</b><h3>Feature engineering</h3><p>Log returns, 3-month mean, 6-month volatility and momentum; forward-fill only.</p></div><div><b>03</b><h3>Train &amp; validate</h3><p>12-month windows. Scalers fit only on training data; validation tail for early stopping.</p></div><div><b>04</b><h3>Test &amp; export</h3><p>Chronological final 20% holdout. Models forecast next month's return and convert to price.</p></div></div>
+    <div class="method-notes"><div><h3>Source &amp; scope</h3><p id="dataSource"></p><p>Prices are as supplied by the sample and may reflect corporate-action adjustments. Historical, not real time.</p></div><div><h3>Interpreting performance</h3><p>High price-level R² can reflect persistence and trends rather than a tradable edge. The original 99% R² claim is not reproduced here. No transaction costs or trading strategy are evaluated.</p></div><div><h3>Research assistant</h3><p>Browser retrieval ranks evidence cards using weighted keyword matching. Optional local Ollama generates an answer from those cards. It is not a financial advisor.</p></div></div></section>
+    <footer><span>StockScope · Research demonstration</span><span>Python / NumPy / TensorFlow / Scikit-learn / Power BI-ready · Historical data only</span></footer>
+  </div>
+</main>
+<script src="assets/results.js"></script><script src="assets/app.js"></script>
+</body></html>

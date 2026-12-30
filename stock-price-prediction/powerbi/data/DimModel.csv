@@ -1,0 +1,4 @@
+ModelID,Model
+linear,Linear Regression
+lstm,LSTM
+naive,Last-price baseline

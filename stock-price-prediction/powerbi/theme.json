@@ -1,0 +1,7 @@
+{
+  "name": "StockScope Research",
+  "dataColors": ["#285FD6", "#098A72", "#8290A4", "#D08A22", "#7663A8"],
+  "background": "#F3F5F8",
+  "foreground": "#172337",
+  "tableAccent": "#285FD6"
+}
